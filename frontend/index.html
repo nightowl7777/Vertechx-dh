@@ -1,0 +1,1613 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GHOST PAPER — Zero-Exposure Staggered Time-Lock Exam Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @keyframes sirenPulse {
+      0%, 100% {
+        box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.85), inset 0 0 45px rgba(220, 38, 38, 0.35);
+      }
+      50% {
+        box-shadow: inset 0 0 0 8px rgba(248, 113, 113, 1), inset 0 0 80px rgba(239, 68, 68, 0.65);
+      }
+    }
+    .emergency-screen-active {
+      background-color: #1f0508 !important;
+      animation: sirenPulse 0.85s infinite ease-in-out;
+    }
+    .emergency-screen-active aside,
+    .emergency-screen-active header,
+    .emergency-screen-active section > div {
+      border-color: rgba(239, 68, 68, 0.55) !important;
+    }
+  </style>
+</head>
+<body id="appBody" class="bg-slate-950 text-slate-100 min-h-screen font-sans transition-colors duration-300">
+
+  <!-- ==================== FULL-SCREEN EMERGENCY SIREN OVERLAY BANNER ==================== -->
+  <div id="emergencyAlertBar" class="hidden sticky top-0 z-50 bg-red-700 border-b-2 border-red-300 text-white px-6 py-3.5 shadow-2xl">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <span class="relative flex h-4 w-4 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+          <span class="relative inline-flex rounded-full h-4 w-4 bg-red-200"></span>
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="emergencyAlertTitle" class="text-sm font-black tracking-widest uppercase">
+              CRITICAL SECURITY BREACH DETECTED
+            </span>
+            <span id="sirenTimerBadge" class="px-2 py-0.5 rounded bg-red-950 text-red-200 font-mono text-[11px] font-bold">
+              SIREN: 10s
+            </span>
+          </div>
+          <p id="emergencyAlertMessage" class="text-xs text-red-100 mt-0.5 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="muteSirenBtn" onclick="stopEmergencySiren()"
+          class="px-3.5 py-1.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-400/50 text-xs font-bold uppercase tracking-wider text-red-100 cursor-pointer">
+          Mute Siren
+        </button>
+        <button onclick="clearEmergencyAlert()"
+          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-red-100 text-xs font-bold uppercase tracking-wider text-red-900 cursor-pointer">
+          Acknowledge Visual Alert
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN INTERACTIVE MOTION CANVAS (SIGN-IN) ==================== -->
+  <canvas id="loginCanvasBg" class="fixed inset-0 w-full h-full z-0"></canvas>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <main id="loginSection" class="relative z-10 max-w-5xl mx-auto mt-10 px-4 pb-16 pointer-events-none">
+    <div class="mb-8 pointer-events-auto inline-block">
+      <p class="text-sm font-bold tracking-widest uppercase text-orange-400 mb-1.5">Sign In Portal</p>
+      <h1 class="text-6xl sm:text-7xl font-black tracking-tight text-orange-500 mb-3 leading-none">
+        GHOST PAPER
+      </h1>
+      <p class="text-sm text-slate-300 max-w-xl leading-relaxed">
+        Faculty seal papers. Trustees release key shares, one window at a time.<br />
+        Admins release to centres and trace leaks. Each role sees only its own steps.
+      </p>
+    </div>
+
+    <!-- Step 1: Profile Blocks Placed ABOVE -->
+    <div class="mb-10 pointer-events-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="text-sm uppercase tracking-wider text-orange-400 font-bold">
+          1. Select a Profile • Demo Accounts
+        </span>
+        <span class="text-xs text-slate-400">
+          Three wrong passwords lock an account. Open a second tab to act as a second trustee.
+        </span>
+      </div>
+
+      <div id="profileCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Admin -->
+        <div onclick="fillCreds('admin@mvj.edu', 'admin123', 'Admin')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Admin</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">admin@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Faculty -->
+        <div onclick="fillCreds('faculty@mvj.edu', 'faculty123', 'Faculty')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Faculty</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">faculty@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Trustee 1 -->
+        <div onclick="fillCreds('trustee1@mvj.edu', 'trustee123', 'Trustee 1')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Trustee 1</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">trustee1@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Trustee 2 -->
+        <div onclick="fillCreds('trustee2@mvj.edu', 'trustee123', 'Trustee 2')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Trustee 2</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">trustee2@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Trustee 3 -->
+        <div onclick="fillCreds('trustee3@mvj.edu', 'trustee123', 'Trustee 3')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Trustee 3</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">trustee3@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Trustee 4 -->
+        <div onclick="fillCreds('trustee4@mvj.edu', 'trustee123', 'Trustee 4')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Trustee 4</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">trustee4@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Trustee 5 -->
+        <div onclick="fillCreds('trustee5@mvj.edu', 'trustee123', 'Trustee 5')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Trustee 5</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">trustee5@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+
+        <!-- Student Login -->
+        <div onclick="fillCreds('student@mvj.edu', 'student123', 'Student Login')"
+          class="group bg-[#606E8A]/95 hover:bg-[#6b7a99] backdrop-blur-sm rounded-xl border border-white/15 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between min-h-[176px]">
+          <div>
+            <div class="mb-3"><span class="text-xs font-semibold text-orange-300 group-hover:text-orange-200 transition">Use →</span></div>
+            <h3 class="font-bold text-orange-200 text-2xl tracking-tight">Student Login</h3>
+            <p class="text-xs text-orange-300/90 mt-1.5">student@mvj.edu</p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-white/10"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Sign-In Card Placed BELOW -->
+    <div id="signInCard" class="pointer-events-auto max-w-md bg-[#606E8A]/95 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl p-6 transition-all duration-300">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-orange-200">2. Authenticate Session</span>
+        <span id="selectedRoleBadge" class="hidden px-2.5 py-0.5 rounded-full bg-orange-500 text-slate-950 text-[11px] font-bold"></span>
+      </div>
+
+      <div id="loginError" class="hidden mb-4 p-3 rounded-lg bg-red-950/80 border border-red-400/30 text-red-200 text-xs font-medium"></div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-orange-200 mb-1.5">Email</label>
+          <input id="emailInput" type="email" required
+            class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/50 border border-white/15 text-sm text-orange-200 placeholder-orange-200/40 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-orange-200 mb-1.5">Password</label>
+          <input id="passwordInput" type="password" required
+            class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/50 border border-white/15 text-sm text-orange-200 placeholder-orange-200/40 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 transition" />
+        </div>
+        <button id="signInBtn" type="submit"
+          class="w-full py-2.5 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 text-base font-bold text-slate-950 shadow-md transition cursor-pointer">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== POST-LOGIN WORKSPACE WITH LEFT SIDEBAR ==================== -->
+  <div id="dashboardSection" class="relative z-10 hidden min-h-screen flex flex-col md:flex-row">
+
+    <!-- Left Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col shrink-0">
+      <div class="bg-orange-500 px-5 py-5 text-slate-950">
+        <div class="text-2xl font-black tracking-tight leading-none">GHOST PAPER</div>
+        <div class="text-[11px] font-bold tracking-widest uppercase mt-1.5 text-slate-900/80">
+          Exam Paper Control
+        </div>
+      </div>
+
+      <nav class="flex-1 py-2 divide-y divide-slate-800/80">
+        <button id="nav-control" onclick="switchTab('control')"
+          class="nav-tab w-full px-5 py-4 flex items-center gap-3.5 text-left transition cursor-pointer">
+          <span class="nav-num font-mono text-xs font-bold text-orange-400">01</span>
+          <span id="navControlLabel" class="text-sm font-bold tracking-wider uppercase">Control</span>
+        </button>
+
+        <button id="nav-assembly" onclick="switchTab('assembly')"
+          class="nav-tab hidden w-full px-5 py-4 flex items-center gap-3.5 text-left transition cursor-pointer">
+          <span class="nav-num font-mono text-xs font-bold text-orange-400">02</span>
+          <span class="text-sm font-bold tracking-wider uppercase">Paper Assembly</span>
+        </button>
+
+        <button id="nav-offline" onclick="switchTab('offline')"
+          class="nav-tab w-full px-5 py-4 flex items-center gap-3.5 text-left transition cursor-pointer">
+          <span id="nav-offline-num" class="nav-num font-mono text-xs font-bold text-orange-400">03</span>
+          <span class="text-sm font-bold tracking-wider uppercase">Offline Center</span>
+        </button>
+
+        <button id="nav-forensics" onclick="switchTab('forensics')"
+          class="nav-tab hidden w-full px-5 py-4 flex items-center gap-3.5 text-left transition cursor-pointer">
+          <span id="nav-forensics-num" class="nav-num font-mono text-xs font-bold text-orange-400">03</span>
+          <span class="text-sm font-bold tracking-wider uppercase">Leak, Audit & Logins</span>
+        </button>
+      </nav>
+
+      <div class="hidden md:block p-5 border-t border-slate-800 text-xs space-y-2.5 text-slate-400">
+        <div id="sideQuorumRow" class="flex justify-between">
+          <span>Quorum</span>
+          <span class="text-slate-200 font-semibold">Shamir 3-of-5</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Centers</span>
+          <span class="text-sky-400 font-semibold">500 (20% Offline)</span>
+        </div>
+        <div id="sideOfflineCapRow" class="flex justify-between">
+          <span>Offline Cap</span>
+          <span class="text-purple-400 font-semibold">≤ 200 Bytes</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-slate-900/80 border-b border-slate-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+          <span id="currentViewTitle" class="text-sm font-bold uppercase tracking-wider text-slate-200">
+            01 • Staggered Time-Lock Control
+          </span>
+        </div>
+
+        <div id="userBadge" class="flex items-center gap-3">
+          <span id="rolePill" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#606E8A] text-orange-200 border border-white/15"></span>
+          <span id="userEmailLabel" class="text-xs text-slate-300"></span>
+          <button onclick="logout()"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 max-w-6xl w-full mx-auto space-y-6">
+        <!-- Emergency Freeze Banner -->
+        <div id="panicFreezeBanner" class="hidden p-4 rounded-2xl bg-red-950/90 border border-red-500/70 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="text-xs text-red-200">
+            <span id="panicFreezeBannerTitle" class="font-bold uppercase tracking-wider text-red-400 block">
+              AUTO-FREEZE LOCKDOWN ACTIVE — LEAK BREACH CONTAINED
+            </span>
+            <span id="panicFreezeBannerReason">
+              All center decryption endpoints and offline token disbursements are automatically suspended across 500 exam centers.
+            </span>
+          </div>
+          <button onclick="togglePanicFreeze(false)"
+            class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white cursor-pointer">
+            Lift Lockdown
+          </button>
+        </div>
+
+        <!-- Role-Adaptive Top Summary Cards -->
+        <section id="topKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div id="kpiReleaseWindows" class="hidden bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Release Windows</span>
+            <span class="text-sm font-bold text-orange-400 mt-0.5 block">T-30m → T-15m → T-5m</span>
+          </div>
+          <div id="kpiThresholdCrypto" class="hidden bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Threshold Crypto</span>
+            <span class="text-sm font-bold text-slate-100 mt-0.5 block">Shamir 3-of-5 GF(257)</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Exam Network</span>
+            <span class="text-sm font-bold text-sky-400 mt-0.5 block">500 Centers (100 Offline)</span>
+          </div>
+          <div id="kpiOfflineToken" class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Offline Token Size</span>
+            <span class="text-sm font-bold text-purple-400 mt-0.5 block">76B Bin / 104B B64</span>
+          </div>
+        </section>
+
+        <!-- TAB 01: CONTROL & PIPELINE -->
+        <section id="tab-control" class="tab-view space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+              <div>
+                <h2 id="controlPanelHeading" class="text-xl font-bold text-white">Staggered Time-Lock Pipeline & Center Release</h2>
+                <p id="controlPanelSubtext" class="text-xs text-slate-400 mt-1">
+                  Share 1 unlocks at <b class="text-slate-200">T-30m</b> → Share 2 at <b class="text-slate-200">T-15m</b> → Share 3 at <b class="text-slate-200">T-5m</b> → Exam at <b class="text-slate-200">T-0</b>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800 text-xs">
+                <span class="text-slate-400 px-1.5 font-medium">Target Center:</span>
+                <input id="centerCodeInput" value="CTR-005"
+                  class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-orange-300" placeholder="CTR-005" />
+                <input id="centerSecretInput"
+                  class="w-36 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-200" placeholder="Center Secret" />
+                <button onclick="loadPapers()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium text-slate-200 transition cursor-pointer">
+                  Refresh
+                </button>
+                <button id="panicFreezeBtn" onclick="togglePanicFreeze(true)"
+                  class="hidden px-3 py-1.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-700/70 font-semibold text-red-300 transition cursor-pointer">
+                  Panic Freeze
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead id="papersTableHead" class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="pb-3 pr-4">Subject & Countdown</th>
+                    <th class="pb-3 pr-4">Staggered Windows & Signers</th>
+                    <th class="pb-3 pr-4">Quorum</th>
+                    <th class="pb-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="papersTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+
+            <div id="offlinePayloadBox" class="hidden mt-5 p-4 rounded-xl bg-slate-950 border border-purple-500/40 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- TAB 02: PAPER ASSEMBLY (FACULTY ONLY) -->
+        <section id="tab-assembly" class="tab-view hidden space-y-6">
+          <div id="uploadStatus" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 font-medium"></div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold mb-2">
+                  Automated Rule Engine
+                </span>
+                <h2 class="text-xl font-bold text-white mb-1">Zero-Exposure 90-Question Assembly</h2>
+                <p class="text-xs text-slate-400 mb-5 leading-relaxed">
+                  Assembles 9 Qs/topic × 10 topics (≤6 Qs/setter) completely blind, encrypts with ephemeral AES-256, and splits key into 5 Shamir shares.
+                </p>
+                <form onsubmit="handleGeneratePaper(event)" class="space-y-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Subject Code</label>
+                      <input id="subCode" required value="22CS52"
+                        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Exam Starts In</label>
+                      <select id="genStartMins" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+                        <option value="30" selected>30 mins (Standard)</option>
+                        <option value="16">16 mins (Window 2)</option>
+                        <option value="5">5 mins (All Open)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Exam Title</label>
+                    <input id="paperTitle" required value="Computer Networks & Security"
+                      class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+                  </div>
+                  <button type="submit"
+                    class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow transition cursor-pointer">
+                    Assemble Blind & Seal Paper
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 text-[11px] font-semibold mb-2">
+                  Custom Document Vault
+                </span>
+                <h2 class="text-xl font-bold text-white mb-1">Upload Custom Question Paper (PDF)</h2>
+                <p class="text-xs text-slate-400 mb-5 leading-relaxed">
+                  Computes SHA-256 integrity hash, seals your PDF in the encrypted vault, and locks 5 Shamir shares behind T-30m / T-15m / T-5m countdowns.
+                </p>
+                <form onsubmit="handleUploadCustomPdf(event)" class="space-y-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Subject Code</label>
+                      <input id="upSubCode" required value="22CS51"
+                        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Exam Starts In</label>
+                      <select id="upStartMins" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+                        <option value="30" selected>30 mins (Standard)</option>
+                        <option value="16">16 mins (Window 2)</option>
+                        <option value="5">5 mins (All Open)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Exam Title</label>
+                    <input id="upPaperTitle" required value="Operating Systems"
+                      class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Select PDF Document</label>
+                    <input id="customPdfFile" type="file" accept=".pdf" required
+                      class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-sky-950 file:text-sky-300 file:font-semibold" />
+                  </div>
+                  <button type="submit"
+                    class="w-full py-2.5 px-4 rounded-lg bg-sky-600 hover:bg-sky-500 text-sm font-semibold text-white shadow transition cursor-pointer">
+                    Encrypt & Seal PDF to Vault
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 03: OFFLINE CENTER UNLOCKER & 500-CENTER NETWORK -->
+        <section id="tab-offline" class="tab-view hidden space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-semibold mb-2">
+              Air-Gapped Rural Center Simulator
+            </span>
+            <h2 class="text-xl font-bold text-white mb-1">Zero-Internet SMS / QR Offline Unlocker</h2>
+            <p class="text-xs text-slate-400 mb-5 max-w-2xl leading-relaxed">
+              Simulates an offline exam center (20% of the 500-center network) receiving a ≤200-byte release token via SMS or QR code and verifying the 3-of-5 quorum locally to unlock its pre-staged encrypted paper.
+            </p>
+
+            <form onsubmit="handleOfflineCenterUnlock(event)" class="grid md:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Center Code</label>
+                <input id="simCenterCode" value="CTR-005" required
+                  class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-orange-300" placeholder="CTR-005" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Center Secret</label>
+                <input id="simCenterSecret" required
+                  class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-slate-200" placeholder="SEC-..." />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-slate-400 mb-1">104-Byte Base64 Release Token</label>
+                <input id="simTokenInput" required
+                  class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-emerald-300" placeholder="Generate from Control tab or paste token here..." />
+              </div>
+              <div class="md:col-span-4 pt-1">
+                <button type="submit"
+                  class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 font-semibold text-white text-sm shadow transition cursor-pointer">
+                  Verify Quorum & Unlock Pre-Staged File Offline
+                </button>
+              </div>
+            </form>
+
+            <div id="simUnlockResult" class="hidden mt-5 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-white">500-Center Pre-Staged Vault Readiness</h2>
+                <p class="text-xs text-slate-400 mt-0.5">400 Online Hubs + 100 Air-Gapped Rural Centers (20% Offline Mode)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="centerSearchInput" oninput="renderCenterGrid()" placeholder="Search CTR-005..."
+                  class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-slate-200 w-36" />
+                <select id="centerModeFilter" onchange="renderCenterGrid()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+                  <option value="ALL">All 500 Centers</option>
+                  <option value="OFFLINE">Air-Gapped Offline (100)</option>
+                  <option value="ONLINE">Online Connected (400)</option>
+                </select>
+              </div>
+            </div>
+            <div id="centerMatrixGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- MERGED SECTION: FORENSIC LEAK, AUDIT CHAIN & LOGIN TRACKER (ADMIN) -->
+        <section id="tab-forensics" class="tab-view hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs uppercase tracking-wider text-slate-400">Successful Logins</span>
+              <div id="statLoginSuccess" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs uppercase tracking-wider text-slate-400">Failed / Locked Attempts</span>
+              <div id="statLoginFailed" class="text-2xl font-bold text-red-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs uppercase tracking-wider text-slate-400">Unique Accounts Seen</span>
+              <div id="statUniqueUsers" class="text-2xl font-bold text-orange-400 mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-red-900/40 rounded-2xl p-6 shadow-lg">
+            <h2 class="text-xl font-bold text-red-400 mb-1">Forensic Leak Attribution Engine</h2>
+            <p class="text-xs text-slate-400 mb-4">
+              Upload any leaked watermarked PDF to extract its embedded forensic Copy ID, trace the exact center, and trigger automatic network lockdown.
+            </p>
+            <form onsubmit="handleInvestigate(event)" class="flex flex-wrap gap-3 items-center">
+              <input id="leakFile" type="file" accept=".pdf" required
+                class="text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-red-950 file:text-red-300 file:font-semibold" />
+              <button type="submit"
+                class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow transition cursor-pointer">
+                Trace Leak Source
+              </button>
+            </form>
+            <div id="leakResult" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-white">Role Authentication & Login Tracker</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Monitors every sign-in, role verification, and failed password attempt across Admin, Faculty, Trustees, and Students.</p>
+              </div>
+              <button onclick="loadAdminOverview()"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+                Refresh All Logs
+              </button>
+            </div>
+            <div class="overflow-x-auto max-h-64 overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="uppercase text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2.5 pr-3">Timestamp (UTC)</th>
+                    <th class="py-2.5 pr-3">Account Email</th>
+                    <th class="py-2.5 pr-3">Status</th>
+                    <th class="py-2.5 pr-3">Role / Details</th>
+                    <th class="py-2.5">Audit Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="loginTrackingBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-white">Tamper-Evident Hash-Chained Audit Log</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Cryptographically linked SHA-256 event ledger across all cryptographic & release actions.</p>
+              </div>
+              <button onclick="loadAdminOverview()"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+                Verify Chain
+              </button>
+            </div>
+            <div class="overflow-x-auto max-h-72 overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="uppercase text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2.5 pr-3">Time</th>
+                    <th class="py-2.5 pr-3">Actor</th>
+                    <th class="py-2.5 pr-3">Event</th>
+                    <th class="py-2.5 pr-3">Details</th>
+                    <th class="py-2.5">Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("gp_token") || "";
+    let currentUser = JSON.parse(localStorage.getItem("gp_user") || "null");
+    let cachedPapers = [];
+    let clockOffsetSec = 0;
+    let isPanicFrozen = false;
+
+    // ==================== INTERACTIVE FLUID CONSTELLATION CANVAS ====================
+    (function initInteractiveCanvas() {
+      const canvas = document.getElementById("loginCanvasBg");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const pointer = { x: -9999, y: -9999, active: false };
+      const ripples = [];
+
+      const NODE_COUNT = Math.min(95, Math.max(48, Math.floor((width * height) / 14000)));
+      const LINK_DIST = 155;
+      const POINTER_DIST = 210;
+
+      const nodes = Array.from({ length: NODE_COUNT }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 1.15,
+        vy: (Math.random() - 0.5) * 1.15,
+        r: i % 5 === 0 ? 3.2 : 2.1,
+        accent: i % 4 === 0
+      }));
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      window.addEventListener("mouseleave", () => {
+        pointer.active = false;
+      });
+
+      window.addEventListener("click", (e) => {
+        if (token && currentUser) return;
+        ripples.push({ x: e.clientX, y: e.clientY, radius: 8, alpha: 0.75 });
+        for (const n of nodes) {
+          const dx = n.x - e.clientX;
+          const dy = n.y - e.clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0 && dist < 240) {
+            const force = ((240 - dist) / 240) * 4.5;
+            n.vx += (dx / dist) * force;
+            n.vy += (dy / dist) * force;
+          }
+        }
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (token && currentUser) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.radius += 5.5;
+          rp.alpha *= 0.94;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(249, 115, 22, ${rp.alpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          if (rp.alpha < 0.02) ripples.splice(i, 1);
+        }
+
+        for (const n of nodes) {
+          const speed = Math.hypot(n.vx, n.vy);
+          if (speed > 1.35) {
+            n.vx *= 0.96;
+            n.vy *= 0.96;
+          } else if (speed < 0.35) {
+            n.vx += (Math.random() - 0.5) * 0.12;
+            n.vy += (Math.random() - 0.5) * 0.12;
+          }
+
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < 0) { n.x = 0; n.vx *= -1; }
+          if (n.x > width) { n.x = width; n.vx *= -1; }
+          if (n.y < 0) { n.y = 0; n.vy *= -1; }
+          if (n.y > height) { n.y = height; n.vy *= -1; }
+
+          if (pointer.active) {
+            const dx = pointer.x - n.x;
+            const dy = pointer.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 35 && dist < POINTER_DIST) {
+              n.vx += (dx / dist) * 0.028;
+              n.vy += (dy / dist) * 0.028;
+            }
+          }
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < LINK_DIST) {
+              const alpha = (1 - dist / LINK_DIST) * 0.34;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = (a.accent || b.accent)
+                ? `rgba(251, 146, 60, ${alpha})`
+                : `rgba(148, 163, 184, ${alpha * 0.75})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          if (pointer.active) {
+            const pDist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+            if (pDist < POINTER_DIST) {
+              const pAlpha = (1 - pDist / POINTER_DIST) * 0.65;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = `rgba(249, 115, 22, ${pAlpha})`;
+              ctx.lineWidth = 1.25;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const n of nodes) {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.accent ? "rgba(251, 146, 60, 0.85)" : "rgba(148, 163, 184, 0.65)";
+          ctx.fill();
+        }
+      }
+
+      animate();
+    })();
+
+    // ==================== 10-SECOND EMERGENCY SIREN & ALERT SYSTEM ====================
+    let sirenAudioCtx = null;
+    let sirenBeepInterval = null;
+    let sirenCountdownInterval = null;
+    let sirenAutoStopTimeout = null;
+
+    function stopEmergencySiren() {
+      if (sirenBeepInterval) {
+        clearInterval(sirenBeepInterval);
+        sirenBeepInterval = null;
+      }
+      if (sirenCountdownInterval) {
+        clearInterval(sirenCountdownInterval);
+        sirenCountdownInterval = null;
+      }
+      if (sirenAutoStopTimeout) {
+        clearTimeout(sirenAutoStopTimeout);
+        sirenAutoStopTimeout = null;
+      }
+      if (sirenAudioCtx) {
+        sirenAudioCtx.close().catch(() => {});
+        sirenAudioCtx = null;
+      }
+      const badge = document.getElementById("sirenTimerBadge");
+      if (badge) badge.textContent = "SIREN MUTED";
+      const muteBtn = document.getElementById("muteSirenBtn");
+      if (muteBtn) muteBtn.classList.add("hidden");
+    }
+
+    function clearEmergencyAlert() {
+      stopEmergencySiren();
+      document.getElementById("appBody").classList.remove("emergency-screen-active");
+      document.getElementById("emergencyAlertBar").classList.add("hidden");
+    }
+
+    function playSirenTone(highTone) {
+      try {
+        if (!sirenAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          sirenAudioCtx = new AudioCtx();
+        }
+        if (sirenAudioCtx.state === "suspended") {
+          sirenAudioCtx.resume();
+        }
+        const osc = sirenAudioCtx.createOscillator();
+        const gain = sirenAudioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(highTone ? 920 : 640, sirenAudioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, sirenAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.22, sirenAudioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, sirenAudioCtx.currentTime + 0.38);
+
+        osc.connect(gain);
+        gain.connect(sirenAudioCtx.destination);
+        osc.start();
+        osc.stop(sirenAudioCtx.currentTime + 0.4);
+      } catch (err) {
+        console.warn("Web Audio siren blocked:", err);
+      }
+    }
+
+    function triggerEmergencyAlert(title, message, durationSec = 10) {
+      stopEmergencySiren();
+
+      document.getElementById("appBody").classList.add("emergency-screen-active");
+      document.getElementById("emergencyAlertTitle").textContent = title;
+      document.getElementById("emergencyAlertMessage").textContent = message;
+      document.getElementById("emergencyAlertBar").classList.remove("hidden");
+      document.getElementById("muteSirenBtn").classList.remove("hidden");
+
+      let remaining = durationSec;
+      const badge = document.getElementById("sirenTimerBadge");
+      badge.textContent = `SIREN: ${remaining}s`;
+
+      let toggle = true;
+      playSirenTone(toggle);
+
+      sirenBeepInterval = setInterval(() => {
+        toggle = !toggle;
+        playSirenTone(toggle);
+      }, 450);
+
+      sirenCountdownInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          badge.textContent = `SIREN: ${remaining}s`;
+        } else {
+          stopEmergencySiren();
+          badge.textContent = "SIREN ENDED (10s)";
+        }
+      }, 1000);
+
+      sirenAutoStopTimeout = setTimeout(() => {
+        stopEmergencySiren();
+        badge.textContent = "SIREN ENDED (10s)";
+      }, durationSec * 1000);
+    }
+
+    const ALL_CENTERS = Array.from({ length: 500 }, (_, idx) => {
+      const num = idx + 1;
+      const code = `CTR-${String(num).padStart(3, "0")}`;
+      const isOffline = num % 5 === 0;
+      return { code, mode: isOffline ? "OFFLINE" : "ONLINE", unlocked: false };
+    });
+
+    const TAB_TITLES = {
+      control: "01 • Staggered Time-Lock Control",
+      assembly: "02 • Blind Paper Assembly & Sealing",
+      offline: "03 • Air-Gapped Offline Center Unlocker",
+      forensics: "03 • Leak Forensics, Audit Chain & Login Tracker"
+    };
+
+    function switchTab(tabName) {
+      if (tabName === "offline" && currentUser?.role === "STUDENT") {
+        tabName = "control";
+      }
+      if (tabName === "assembly" && currentUser?.role !== "FACULTY") {
+        tabName = "control";
+      }
+
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.remove("bg-slate-950", "text-white", "border-l-4", "border-orange-500");
+        btn.classList.add("text-slate-400", "hover:bg-slate-800/60", "hover:text-slate-200");
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-slate-400", "hover:bg-slate-800/60", "hover:text-slate-200");
+        activeBtn.classList.add("bg-slate-950", "text-white", "border-l-4", "border-orange-500");
+      }
+
+      const role = currentUser?.role;
+      if (tabName === "control" && role === "STUDENT") {
+        document.getElementById("currentViewTitle").textContent = "01 • Scheduled Exams & Countdown";
+      } else if (tabName === "control" && role === "FACULTY") {
+        document.getElementById("currentViewTitle").textContent = "01 • Sealed Question Papers Vault";
+      } else if (tabName === "offline" && role === "ADMIN") {
+        document.getElementById("currentViewTitle").textContent = "02 • Air-Gapped Offline Center Unlocker";
+      } else {
+        document.getElementById("currentViewTitle").textContent = TAB_TITLES[tabName] || "";
+      }
+
+      if (tabName === "forensics" && role === "ADMIN") {
+        loadAdminOverview();
+      }
+      if (tabName === "offline") {
+        renderCenterGrid();
+      }
+    }
+
+    function fmtCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function fillCreds(email, pw, roleLabel = "") {
+      const emailEl = document.getElementById("emailInput");
+      const pwEl = document.getElementById("passwordInput");
+      const cardEl = document.getElementById("signInCard");
+      const badgeEl = document.getElementById("selectedRoleBadge");
+
+      emailEl.value = email;
+      pwEl.value = pw;
+
+      if (roleLabel) {
+        badgeEl.textContent = roleLabel;
+        badgeEl.classList.remove("hidden");
+      }
+
+      cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      cardEl.classList.add("ring-2", "ring-orange-400");
+      setTimeout(() => cardEl.classList.remove("ring-2", "ring-orange-400"), 1200);
+      document.getElementById("signInBtn").focus();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("emailInput").value,
+          password: document.getElementById("passwordInput").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.detail || "Login failed";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem("gp_token", token);
+      localStorage.setItem("gp_user", JSON.stringify(currentUser));
+      renderApp();
+    }
+
+    function logout() {
+      clearEmergencyAlert();
+      const offlineBox = document.getElementById("offlinePayloadBox");
+      if (offlineBox) {
+        offlineBox.innerHTML = "";
+        offlineBox.classList.add("hidden");
+      }
+      localStorage.removeItem("gp_token");
+      localStorage.removeItem("gp_user");
+      token = "";
+      currentUser = null;
+      renderApp();
+    }
+
+    function togglePanicFreeze(freezeState, alertTitle = "", alertReason = "") {
+      isPanicFrozen = freezeState;
+      document.getElementById("panicFreezeBanner").classList.toggle("hidden", !isPanicFrozen);
+      const dot = document.getElementById("statusDot");
+      dot.classList.toggle("bg-red-500", isPanicFrozen);
+      dot.classList.toggle("bg-orange-500", !isPanicFrozen);
+
+      if (isPanicFrozen) {
+        const titleText = alertTitle || "EMERGENCY NETWORK LOCKDOWN ACTIVATED";
+        const reasonText = alertReason || "All center decryption endpoints and offline token disbursements are suspended across 500 exam centers.";
+        document.getElementById("panicFreezeBannerTitle").textContent = titleText;
+        document.getElementById("panicFreezeBannerReason").textContent = reasonText;
+
+        triggerEmergencyAlert(titleText, reasonText, 10);
+      } else {
+        clearEmergencyAlert();
+      }
+      renderPapersTable();
+    }
+
+    async function loadEcoStats() {
+      const res = await fetch("/api/ecosystem/stats");
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d.sample_center) {
+        if (!document.getElementById("centerSecretInput").value) {
+          document.getElementById("centerCodeInput").value = d.sample_center.center_code;
+          document.getElementById("centerSecretInput").value = d.sample_center.credential_secret;
+        }
+        if (!document.getElementById("simCenterSecret").value) {
+          document.getElementById("simCenterCode").value = d.sample_center.center_code;
+          document.getElementById("simCenterSecret").value = d.sample_center.credential_secret;
+        }
+      }
+    }
+
+    async function handleUploadCustomPdf(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("subject_code", document.getElementById("upSubCode").value);
+      fd.append("title", document.getElementById("upPaperTitle").value);
+      fd.append("exam_starts_in_minutes", document.getElementById("upStartMins").value);
+      fd.append("file", document.getElementById("customPdfFile").files[0]);
+      const res = await fetch("/api/papers/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd
+      });
+      const data = await res.json();
+      const st = document.getElementById("uploadStatus");
+      st.classList.remove("hidden");
+      if (res.ok) {
+        st.textContent = `Paper #${data.paper_id} sealed in encrypted vault. Switch to 01 Vault Papers to monitor.`;
+        loadPapers();
+      } else {
+        st.textContent = `Error: ${data.detail}`;
+      }
+    }
+
+    async function handleGeneratePaper(e) {
+      e.preventDefault();
+      const res = await fetch("/api/papers/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          subject_code: document.getElementById("subCode").value,
+          title: document.getElementById("paperTitle").value,
+          exam_starts_in_minutes: parseInt(document.getElementById("genStartMins").value, 10)
+        })
+      });
+      const data = await res.json();
+      const st = document.getElementById("uploadStatus");
+      st.classList.remove("hidden");
+      if (res.ok) {
+        st.textContent = `Paper #${data.paper_id} (${data.constraint_summary}) sealed blindly. Switch to 01 Vault Papers to monitor.`;
+        loadPapers();
+      } else {
+        st.textContent = `Error: ${data.detail}`;
+      }
+    }
+
+    async function advanceClock(id, mins) {
+      const res = await fetch(`/api/papers/${id}/advance-clock?minutes=${mins}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        await loadPapers();
+        if (currentUser.role === "ADMIN") loadAdminOverview();
+      }
+    }
+
+    async function simulateTamper(id) {
+      const res = await fetch(`/api/papers/${id}/simulate-tamper`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        togglePanicFreeze(
+          true,
+          "AUTO-FREEZE • VAULT TAMPERING DETECTED",
+          data.message || `SHA-256 mismatch on Paper #${id}! Key shares permanently revoked and all 500 centers frozen.`
+        );
+        await loadPapers();
+        if (currentUser.role === "ADMIN") loadAdminOverview();
+      } else {
+        alert(data.detail);
+      }
+    }
+
+    async function approvePaper(id, slot = 1) {
+      const res = await fetch(`/api/papers/${id}/approve?slot=${slot}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        await loadPapers();
+        if (currentUser.role === "ADMIN") loadAdminOverview();
+      } else {
+        alert((await res.json()).detail);
+      }
+    }
+
+    async function getOfflinePayload(id) {
+      if (currentUser?.role === "STUDENT") return;
+      if (isPanicFrozen) {
+        alert("Blocked: Emergency Network Lockdown is active.");
+        return;
+      }
+      const cc = document.getElementById("centerCodeInput").value;
+      const cs = document.getElementById("centerSecretInput").value;
+      const res = await fetch(`/api/papers/${id}/offline-release`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ center_code: cc, credential_secret: cs })
+      });
+      const data = await res.json();
+      const box = document.getElementById("offlinePayloadBox");
+      box.classList.remove("hidden");
+      if (!res.ok) {
+        box.innerHTML = `<div class="text-red-400 font-bold">${data.detail}</div>`;
+        return;
+      }
+      document.getElementById("simCenterCode").value = cc;
+      document.getElementById("simCenterSecret").value = cs;
+      document.getElementById("simTokenInput").value = data.offline_payload_base64;
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-purple-300 font-bold">SHAMIR 3-OF-5 RECONSTRUCTED • OFFLINE TOKEN ISSUED TO ${data.center_code}</span>
+              <button onclick="switchTab('offline')" class="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-semibold cursor-pointer">
+                Test in Offline Center →
+              </button>
+            </div>
+            <div class="text-slate-300">Binary: <b>${data.binary_size_bytes}B</b> | Base64: <b>${data.base64_size_bytes}B</b> (≤200B) | Quorum: <b>${data.verification.approvals_count}/5 shares</b> | Key: <b>${data.verification.reconstructed_key_preview}</b></div>
+            <div class="mt-2 p-2.5 rounded-lg bg-slate-900 font-mono text-emerald-400 break-all">${data.offline_payload_base64}</div>
+          </div>
+          <div class="shrink-0 bg-white p-2 rounded-lg text-center">
+            <div id="offlineQrContainer"></div>
+            <span class="block text-[9px] font-bold text-slate-900 mt-1">AIR-GAP QR</span>
+          </div>
+        </div>
+      `;
+
+      if (window.QRCode) {
+        new QRCode(document.getElementById("offlineQrContainer"), {
+          text: data.offline_payload_base64,
+          width: 88,
+          height: 88
+        });
+      }
+    }
+
+    function downloadIntegrityCert(centerCode, subjectCode, title, sha256) {
+      const certText = [
+        "GHOST PAPER — ZERO-EXPOSURE CENTER INTEGRITY CERTIFICATE",
+        "==========================================================",
+        `Exam Center Code   : ${centerCode}`,
+        `Subject            : ${subjectCode} — ${title}`,
+        `SHA-256 Digest     : ${sha256}`,
+        `Cryptographic Proof: Shamir 3-of-5 Threshold Quorum Verified`,
+        `Pre-Exam Exposure  : 0 Human Viewers (Zero-Knowledge Vault)`,
+        `Verified Timestamp : ${new Date().toISOString()}`
+      ].join("\n");
+
+      const blob = new Blob([certText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Integrity_Cert_${centerCode}_${subjectCode}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function handleOfflineCenterUnlock(e) {
+      e.preventDefault();
+      if (isPanicFrozen) {
+        alert("Blocked: Emergency Network Lockdown is active.");
+        return;
+      }
+      const centerCode = document.getElementById("simCenterCode").value;
+      const res = await fetch("/api/offline-center/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          center_code: centerCode,
+          credential_secret: document.getElementById("simCenterSecret").value,
+          offline_payload_base64: document.getElementById("simTokenInput").value
+        })
+      });
+      const data = await res.json();
+      const box = document.getElementById("simUnlockResult");
+      box.classList.remove("hidden");
+      if (!res.ok) {
+        box.innerHTML = `<span class="text-red-400 font-bold">OFFLINE UNLOCK REJECTED: ${data.detail}</span>`;
+        return;
+      }
+      const foundCenter = ALL_CENTERS.find(c => c.code === centerCode.toUpperCase());
+      if (foundCenter) foundCenter.unlocked = true;
+      renderCenterGrid();
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-emerald-400 font-bold">AIR-GAPPED UNLOCK SUCCESSFUL!</span>
+            Center <b>${data.center_code}</b> verified 3-of-5 quorum & decrypted <b>${data.subject_code}: ${data.title}</b> (${data.decrypted_pdf_kb} KB) offline | SHA-256 Verified: <span class="font-mono">${data.sha256_verified}</span>
+          </div>
+          <button onclick="downloadIntegrityCert('${data.center_code}', '${data.subject_code}', '${data.title.replace(/'/g, "")}', '${data.sha256_verified}')"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer">
+            Download Integrity Certificate
+          </button>
+        </div>
+      `;
+      if (currentUser.role === "ADMIN") loadAdminOverview();
+    }
+
+    function renderCenterGrid() {
+      const container = document.getElementById("centerMatrixGrid");
+      if (!container) return;
+      const query = (document.getElementById("centerSearchInput")?.value || "").trim().toUpperCase();
+      const modeFilter = document.getElementById("centerModeFilter")?.value || "ALL";
+
+      const filtered = ALL_CENTERS.filter(c => {
+        const matchesQuery = !query || c.code.includes(query);
+        const matchesMode = modeFilter === "ALL" || c.mode === modeFilter;
+        return matchesQuery && matchesMode;
+      }).slice(0, 60);
+
+      container.innerHTML = filtered.map(c => `
+        <div onclick="document.getElementById('simCenterCode').value='${c.code}'"
+          class="p-2.5 rounded-xl bg-slate-950 border ${c.unlocked ? "border-emerald-500/50" : "border-slate-800"} hover:border-orange-400/50 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-slate-200">${c.code}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+              c.mode === "OFFLINE" ? "bg-purple-500/15 text-purple-300" : "bg-sky-500/15 text-sky-300"
+            }">${c.mode}</span>
+          </div>
+          <div class="text-[11px] mt-1 ${c.unlocked ? "text-emerald-400 font-semibold" : "text-slate-400"}">
+            ${c.unlocked ? "Unlocked at Center" : "Pre-Staged Vault Ready"}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function downloadPaper(id) {
+      if (isPanicFrozen) {
+        alert("Blocked: Emergency Network Lockdown is active.");
+        return;
+      }
+      const cc = encodeURIComponent(document.getElementById("centerCodeInput").value);
+      const cs = encodeURIComponent(document.getElementById("centerSecretInput").value);
+      const res = await fetch(`/api/papers/${id}/download?center_code=${cc}&credential_secret=${cs}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        alert((await res.json()).detail);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `GhostPaper_${id}_${cc}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (currentUser.role === "ADMIN") loadAdminOverview();
+    }
+
+    async function loadPapers() {
+      if (!token) return;
+      const res = await fetch("/api/papers", { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      cachedPapers = await res.json();
+      if (cachedPapers.length > 0) {
+        clockOffsetSec = cachedPapers[0].schedule.server_epoch - Math.floor(Date.now() / 1000);
+      }
+      renderPapersTable();
+    }
+
+    function getSignerBadges(mask) {
+      const signers = [];
+      for (let slot = 1; slot <= 5; slot++) {
+        if ((mask & (1 << (slot - 1))) !== 0) {
+          signers.push(`T${slot}`);
+        }
+      }
+      return signers.length ? `Signed by: ${signers.join(", ")}` : "Awaiting trustees";
+    }
+
+    function renderPapersTable() {
+      const role = currentUser?.role;
+      const isStudent = role === "STUDENT";
+      const isFaculty = role === "FACULTY";
+      const nowEpoch = Math.floor(Date.now() / 1000) + clockOffsetSec;
+
+      if (isStudent) {
+        document.getElementById("papersTableHead").innerHTML = `
+          <tr>
+            <th class="pb-3 pr-4">Subject</th>
+            <th class="pb-3 pr-4">Exam Start Countdown</th>
+            <th class="pb-3 text-right">Exam Paper</th>
+          </tr>`;
+      } else if (isFaculty) {
+        document.getElementById("papersTableHead").innerHTML = `
+          <tr>
+            <th class="pb-3 pr-4">Subject & Countdown</th>
+            <th class="pb-3 pr-4">Vault Status</th>
+            <th class="pb-3 text-right">Actions</th>
+          </tr>`;
+      } else {
+        document.getElementById("papersTableHead").innerHTML = `
+          <tr>
+            <th class="pb-3 pr-4">Subject & Countdown</th>
+            <th class="pb-3 pr-4">Staggered Windows & Signers</th>
+            <th class="pb-3 pr-4">Quorum</th>
+            <th class="pb-3 text-right">Actions</th>
+          </tr>`;
+      }
+
+      document.getElementById("papersTableBody").innerHTML = cachedPapers.map(p => {
+        const isTampered = p.status === "TAMPER_INVALIDATED";
+        const examRem = Math.max(0, p.schedule.exam_start_epoch - nowEpoch);
+
+        // STUDENT VIEW
+        if (isStudent) {
+          const countdownBadge = isTampered
+            ? `<span class="px-2.5 py-1 rounded-md bg-red-950/80 text-red-400 border border-red-800/70 font-mono text-xs font-bold">EXAM SUSPENDED</span>`
+            : examRem === 0
+            ? `<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">00:00 • EXAM STARTED</span>`
+            : `<span class="px-2.5 py-1 rounded-md bg-orange-500/15 text-orange-300 border border-orange-500/30 font-mono text-sm font-bold">${fmtCountdown(examRem)}</span>`;
+
+          let studentAction = "";
+          if (isPanicFrozen) {
+            studentAction = `<span class="text-xs font-bold text-red-400">AUTO-FROZEN (BREACH)</span>`;
+          } else if (!isTampered && p.status === "APPROVED") {
+            studentAction = `<button onclick="downloadPaper(${p.id})" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer">Download PDF</button>`;
+          } else {
+            studentAction = `<span class="text-xs text-slate-400">${isTampered ? "PAPER INVALIDATED" : "Awaiting Exam Release"}</span>`;
+          }
+
+          return `
+            <tr class="hover:bg-slate-800/30 transition">
+              <td class="py-4 pr-4">
+                <div class="font-mono text-xs text-orange-400 font-bold">${p.subject_code} <span class="text-white font-sans text-sm font-semibold ml-1">${p.title}</span></div>
+              </td>
+              <td class="py-4 pr-4">${countdownBadge}</td>
+              <td class="py-4 text-right">${studentAction}</td>
+            </tr>`;
+        }
+
+        // FACULTY VIEW
+        if (isFaculty) {
+          const vaultBadge = isTampered
+            ? `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40">TAMPER INVALIDATED</span>`
+            : p.status === "APPROVED"
+            ? `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">READY FOR EXAM</span>`
+            : `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">SEALED IN VAULT</span>`;
+
+          let facultyActions = "";
+          if (isPanicFrozen) {
+            facultyActions = `<span class="text-xs font-bold text-red-400">AUTO-FROZEN (BREACH)</span>`;
+          } else if (!isTampered && p.status === "APPROVED") {
+            facultyActions = `
+              <button onclick="getOfflinePayload(${p.id})" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white cursor-pointer">≤200B Token</button>
+              <button onclick="downloadPaper(${p.id})" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer">Download PDF</button>`;
+          } else {
+            facultyActions = `<span class="text-xs ${isTampered ? "text-red-400 font-semibold" : "text-slate-500"}">${isTampered ? "INVALIDATED" : "SEALED (BLIND)"}</span>`;
+          }
+
+          return `
+            <tr class="hover:bg-slate-800/30 transition">
+              <td class="py-4 pr-4">
+                <div class="font-mono text-xs text-orange-400 font-bold">${p.subject_code} <span class="text-white font-sans text-sm font-semibold ml-1">${p.title}</span></div>
+                <div class="text-[11px] text-slate-400 mt-1">Exam in <b class="text-sky-400">${fmtCountdown(examRem)}</b> • SHA256: <span class="font-mono">${p.sha256_hash.slice(0, 12)}...</span></div>
+              </td>
+              <td class="py-4 pr-4">${vaultBadge}</td>
+              <td class="py-4 text-right"><div class="inline-flex flex-wrap justify-end gap-1.5">${facultyActions}</div></td>
+            </tr>`;
+        }
+
+        // ADMIN & TRUSTEE VIEW
+        const windowsHtml = p.schedule.windows.map(w => {
+          const done = p.approvals_count >= w.step;
+          const rem = Math.max(0, w.unlock_epoch - nowEpoch);
+          if (isTampered) {
+            return `<span class="px-2 py-0.5 rounded-md bg-red-950/80 text-red-400 border border-red-800/70 font-mono text-[11px]">#${w.step} ${w.label}: REVOKED</span>`;
+          }
+          if (done) {
+            return `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px]">#${w.step} ${w.label}: SIGNED</span>`;
+          }
+          if (rem === 0) {
+            return `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px]">#${w.step} ${w.label}: UNLOCKED</span>`;
+          }
+          return `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700 font-mono text-[11px]">#${w.step} ${w.label}: ${fmtCountdown(rem)}</span>`;
+        }).join(" ");
+
+        const qBadge = isTampered
+          ? `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40">TAMPERED</span>`
+          : p.status === "APPROVED"
+          ? `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${p.approvals_count}/5 QUORUM MET</span>`
+          : `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">${p.approvals_count}/5 SHARES</span>`;
+
+        const nextIdx = p.approvals_count;
+        const nextWin = nextIdx < 3 ? p.schedule.windows[nextIdx] : null;
+        const nextRem = nextWin ? Math.max(0, nextWin.unlock_epoch - nowEpoch) : 0;
+
+        let actions = "";
+        if (isPanicFrozen) {
+          actions = `<span class="text-xs font-bold text-red-400">AUTO-FROZEN (BREACH)</span>`;
+        } else {
+          if (!isTampered && currentUser.role === "TRUSTEE" && p.status !== "APPROVED") {
+            const alreadyDone = (p.approval_mask & (1 << (currentUser.trustee_slot - 1))) !== 0;
+            if (alreadyDone) {
+              actions += `<span class="text-xs text-emerald-400 font-semibold">Share #${currentUser.trustee_slot} Submitted</span>`;
+            } else if (nextRem === 0) {
+              actions += `<button onclick="approvePaper(${p.id}, ${currentUser.trustee_slot})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white cursor-pointer">Unlock Share ${nextIdx + 1}/3</button>`;
+            } else {
+              actions += `<button disabled class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono cursor-not-allowed">Locked (${fmtCountdown(nextRem)})</button>`;
+            }
+          }
+
+          if (!isTampered && currentUser.role === "ADMIN" && p.status !== "APPROVED") {
+            const nextSlot = p.approvals_count + 1;
+            if (nextRem === 0) {
+              actions += `<button onclick="approvePaper(${p.id}, ${nextSlot})" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-slate-950 cursor-pointer">Approve Window ${nextSlot}/3</button>`;
+            } else {
+              actions += `<button disabled class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono cursor-not-allowed">Window ${nextSlot}/3 in ${fmtCountdown(nextRem)}</button>`;
+              actions += `<button onclick="advanceClock(${p.id}, 15)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs cursor-pointer">+15m</button>`;
+            }
+          }
+
+          if (!isTampered && p.status === "APPROVED") {
+            actions += `<button onclick="getOfflinePayload(${p.id})" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white cursor-pointer">≤200B Token</button>`;
+            actions += `<button onclick="downloadPaper(${p.id})" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer">Download PDF</button>`;
+          }
+
+          if (!isTampered && currentUser.role === "ADMIN") {
+            actions += `<button onclick="simulateTamper(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-800 text-red-300 text-xs cursor-pointer">Tamper Test</button>`;
+          }
+        }
+
+        if (!actions) {
+          actions = `<span class="text-xs ${isTampered ? "text-red-400 font-semibold" : "text-slate-500"}">${p.status.replaceAll("_", " ")}</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-4 pr-4">
+              <div class="font-mono text-xs text-orange-400 font-bold">${p.subject_code} <span class="text-white font-sans text-sm font-semibold ml-1">${p.title}</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">Exam in <b class="text-sky-400">${fmtCountdown(examRem)}</b> • SHA256: <span class="font-mono">${p.sha256_hash.slice(0, 12)}...</span></div>
+            </td>
+            <td class="py-4 pr-4">
+              <div class="flex flex-wrap gap-1.5">${windowsHtml}</div>
+              <div class="text-[11px] text-slate-400 mt-1.5 font-mono">${getSignerBadges(p.approval_mask || 0)}</div>
+            </td>
+            <td class="py-4 pr-4">${qBadge}</td>
+            <td class="py-4 text-right"><div class="inline-flex flex-wrap justify-end gap-1.5">${actions}</div></td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="${isStudent || isFaculty ? 3 : 4}" class="py-8 text-center text-slate-500 text-xs">No papers in vault yet.</td></tr>`;
+    }
+
+    setInterval(() => {
+      if (token && currentUser && cachedPapers.length > 0) {
+        renderPapersTable();
+      }
+    }, 1000);
+
+    async function handleInvestigate(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("file", document.getElementById("leakFile").files[0]);
+      const res = await fetch("/api/investigate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd
+      });
+      const data = await res.json();
+      const box = document.getElementById("leakResult");
+      box.classList.remove("hidden");
+
+      if (data.found) {
+        togglePanicFreeze(
+          true,
+          "AUTO-FREEZE LOCKDOWN • FORENSIC LEAK DETECTED",
+          `Copy ID ${data.copy_id} leaked from Center ${data.center_code} (${data.suspect_name} • ${data.suspect_email}) at ${data.downloaded_at}. System auto-locked across all 500 centers.`
+        );
+
+        box.innerHTML = `
+          <div class="text-red-400 font-bold mb-1">LEAK ATTRIBUTED & NETWORK AUTO-FROZEN — COPY ID: ${data.copy_id} | CENTER: ${data.center_code}</div>
+          <div class="text-slate-300">Downloaded by <b>${data.suspect_name}</b> (${data.suspect_email}) at ${data.downloaded_at} via ${data.detection_method}</div>
+        `;
+      } else {
+        box.innerHTML = `<div class="text-amber-400">${data.message}</div>`;
+      }
+      loadAdminOverview();
+    }
+
+    async function loadAdminOverview() {
+      const res = await fetch("/api/admin/overview", { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById("logsTableBody").innerHTML = data.logs.map(l => `
+        <tr class="hover:bg-slate-800/30">
+          <td class="py-2.5 pr-3 font-mono text-slate-400 whitespace-nowrap">${l.timestamp}</td>
+          <td class="py-2.5 pr-3 text-slate-200">${l.actor}</td>
+          <td class="py-2.5 pr-3 font-semibold ${l.severity === "CRITICAL" ? "text-red-400" : "text-emerald-400"}">${l.action}</td>
+          <td class="py-2.5 pr-3 text-slate-300">${l.details}</td>
+          <td class="py-2.5 font-mono text-slate-500">${l.hash}...</td>
+        </tr>`).join("");
+
+      const loginEvents = data.logs.filter(l =>
+        l.action.includes("LOGIN") || l.action.includes("AUTH") || l.action.includes("LOCK")
+      );
+      const successCount = loginEvents.filter(l => l.action === "LOGIN_SUCCESS").length;
+      const failedCount = loginEvents.filter(l => l.action !== "LOGIN_SUCCESS").length;
+      const uniqueActors = new Set(loginEvents.map(l => l.actor)).size;
+
+      document.getElementById("statLoginSuccess").textContent = successCount;
+      document.getElementById("statLoginFailed").textContent = failedCount;
+      document.getElementById("statUniqueUsers").textContent = uniqueActors;
+
+      document.getElementById("loginTrackingBody").innerHTML = loginEvents.map(l => `
+        <tr class="hover:bg-slate-800/30">
+          <td class="py-2.5 pr-3 font-mono text-slate-400 whitespace-nowrap">${l.timestamp}</td>
+          <td class="py-2.5 pr-3 font-medium text-orange-200">${l.actor}</td>
+          <td class="py-2.5 pr-3">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+              l.action === "LOGIN_SUCCESS"
+                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                : "bg-red-500/15 text-red-300 border border-red-500/30"
+            }">${l.action}</span>
+          </td>
+          <td class="py-2.5 pr-3 text-slate-300">${l.details}</td>
+          <td class="py-2.5 font-mono text-slate-500">${l.hash}...</td>
+        </tr>`).join("") || `<tr><td colspan="5" class="py-6 text-center text-slate-500">No login events recorded yet.</td></tr>`;
+    }
+
+    function renderApp() {
+      const loggedIn = Boolean(token && currentUser);
+      document.getElementById("loginCanvasBg").classList.toggle("hidden", loggedIn);
+      document.getElementById("loginSection").classList.toggle("hidden", loggedIn);
+      document.getElementById("dashboardSection").classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        const role = currentUser.role;
+        const isStudent = role === "STUDENT";
+        const isFaculty = role === "FACULTY";
+        const isAdmin = role === "ADMIN";
+        const hideQuorum = isStudent || isFaculty;
+
+        const offlineBox = document.getElementById("offlinePayloadBox");
+        if (offlineBox) {
+          offlineBox.innerHTML = "";
+          offlineBox.classList.add("hidden");
+        }
+
+        document.getElementById("rolePill").textContent = role;
+        document.getElementById("userEmailLabel").textContent = currentUser.email;
+
+        document.getElementById("navControlLabel").textContent = isFaculty ? "Vault Papers" : "Control";
+        document.getElementById("nav-assembly").classList.toggle("hidden", !isFaculty);
+        document.getElementById("nav-offline").classList.toggle("hidden", isStudent);
+        document.getElementById("nav-forensics").classList.toggle("hidden", !isAdmin);
+        document.getElementById("panicFreezeBtn").classList.toggle("hidden", !isAdmin);
+
+        document.getElementById("nav-offline-num").textContent = isFaculty ? "03" : "02";
+        document.getElementById("nav-forensics-num").textContent = "03";
+
+        const canSeeCryptoStats = ["TRUSTEE", "ADMIN"].includes(role);
+        document.getElementById("kpiReleaseWindows").classList.toggle("hidden", !canSeeCryptoStats);
+        document.getElementById("kpiThresholdCrypto").classList.toggle("hidden", !canSeeCryptoStats);
+        document.getElementById("kpiOfflineToken").classList.toggle("hidden", isStudent);
+
+        document.getElementById("sideQuorumRow").classList.toggle("hidden", hideQuorum);
+        document.getElementById("sideOfflineCapRow").classList.toggle("hidden", isStudent);
+
+        if (isStudent) {
+          document.getElementById("controlPanelHeading").textContent = "Scheduled Examinations & Live Countdown";
+          document.getElementById("controlPanelSubtext").innerHTML = "Your exam paper becomes available automatically when the countdown reaches <b class='text-slate-200'>00:00</b>.";
+        } else if (isFaculty) {
+          document.getElementById("controlPanelHeading").textContent = "Sealed Question Papers & Center Release";
+          document.getElementById("controlPanelSubtext").innerHTML = "Monitor sealed papers, verify SHA-256 integrity hashes, and issue center releases.";
+        } else {
+          document.getElementById("controlPanelHeading").textContent = "Staggered Time-Lock Pipeline & Center Release";
+          document.getElementById("controlPanelSubtext").innerHTML = "Share 1 unlocks at <b class='text-slate-200'>T-30m</b> → Share 2 at <b class='text-slate-200'>T-15m</b> → Share 3 at <b class='text-slate-200'>T-5m</b> → Exam at <b class='text-slate-200'>T-0</b>";
+        }
+
+        const kpiGrid = document.getElementById("topKpiGrid");
+        kpiGrid.classList.remove("lg:grid-cols-4", "lg:grid-cols-2", "lg:grid-cols-1");
+        if (canSeeCryptoStats) {
+          kpiGrid.classList.add("lg:grid-cols-4");
+        } else if (isStudent) {
+          kpiGrid.classList.add("lg:grid-cols-1");
+        } else {
+          kpiGrid.classList.add("lg:grid-cols-2");
+        }
+
+        switchTab("control");
+        loadEcoStats();
+        loadPapers();
+        if (isAdmin) loadAdminOverview();
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
